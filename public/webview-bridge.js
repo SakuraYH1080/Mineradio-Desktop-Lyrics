@@ -32,7 +32,7 @@
     return () => callbacks.delete(listener);
   }
 
-  if (location.pathname === '/public/settings.html') {
+  if (location.pathname === '/public/settings/index.html') {
     window.lyricSettings = {
       read: () => invoke('mineradio-settings-read'),
       fonts: () => invoke('mineradio-settings-fonts'),

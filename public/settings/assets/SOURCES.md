@@ -24,4 +24,4 @@
 
 - SVG 折射、RGB 合成和贴图算法的小型适配来自 Mineradio 上游 `d43de565acabfdc1a9c9820a27e81a98ccbebcef` 的 `docs/GLASS_SVG_TEXTURE.md`、`public/index.html`、`public/css/index.css` 和 `public/js/modules/05-playback/15-control-glass-animations.js`，沿用项目 GPL-3.0-only。
 - 爪印与顶部曲线是设置页内的简单本地 SVG 几何装饰，不依赖人物占位图。
-- 界面使用项目已有 Instrument Sans 与系统中文后备，许可仍在 `public/fonts/OFL.txt`；用户选择的桌面歌词字体不受主题影响。
+- 界面使用项目已有 Instrument Sans 与系统中文后备。桌面歌词字体继续使用用户的选择。[OFL.txt](../fonts/OFL.txt)

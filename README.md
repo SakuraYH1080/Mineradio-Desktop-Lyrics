@@ -1,10 +1,10 @@
-<img src="public/icons/app.svg" width="80" height="80" alt="Mineradio 桌面歌词">
+<img src="public/icons/app-128.png" width="80" height="80" alt="Mineradio 桌面歌词">
 
 # Mineradio 桌面歌词
 
 继续用官方网易云 Windows 客户端选歌和播放，独立显示 Mineradio 风格的动态桌面歌词。
 
-**[下载 1.1.0 Windows x64 完整安装包](https://github.com/SakuraYH1080/Mineradio-Desktop-Lyrics/releases/download/v1.1.0/Mineradio-Desktop-Lyrics-1.1.0-x64-Setup.exe)** · [网络安装器](https://github.com/SakuraYH1080/Mineradio-Desktop-Lyrics/releases/download/v1.1.0/Mineradio-Desktop-Lyrics-1.1.0-x64-WebSetup.exe) · [便携包](https://github.com/SakuraYH1080/Mineradio-Desktop-Lyrics/releases/download/v1.1.0/Mineradio-Desktop-Lyrics-1.1.0-x64-Portable.zip) · [发布说明与校验文件](https://github.com/SakuraYH1080/Mineradio-Desktop-Lyrics/releases/tag/v1.1.0)
+**[下载 1.2.0 Windows x64 完整安装包](https://github.com/SakuraYH1080/Mineradio-Desktop-Lyrics/releases/download/v1.2.0/Mineradio-Desktop-Lyrics-1.2.0-x64-Setup.exe)** · [网络安装器](https://github.com/SakuraYH1080/Mineradio-Desktop-Lyrics/releases/download/v1.2.0/Mineradio-Desktop-Lyrics-1.2.0-x64-WebSetup.exe) · [便携包](https://github.com/SakuraYH1080/Mineradio-Desktop-Lyrics/releases/download/v1.2.0/Mineradio-Desktop-Lyrics-1.2.0-x64-Portable.zip) · [发布说明与校验文件](https://github.com/SakuraYH1080/Mineradio-Desktop-Lyrics/releases/tag/v1.2.0)
 
 程序使用 Windows 的共享 Microsoft Edge WebView2 Evergreen Runtime。缺少运行时的设备可从微软下载安装。[WebView2 下载](https://developer.microsoft.com/microsoft-edge/webview2/#download)
 
@@ -20,7 +20,7 @@
 
 网络安装器从 GitHub Release 下载对应版本的完整包并校验。同一文件夹中已有匹配的完整包时可以直接使用。
 
-1.1.0 的安装包未签名，Windows 可能显示 SmartScreen 提示。发布页提供 `SHA256SUMS.txt` 校验文件。[Windows 签名与 GitHub 发布](docs/WINDOWS_SIGNING.md)
+1.2.0 的安装包未签名，Windows 可能显示 SmartScreen 提示。发布页提供 `SHA256SUMS.txt` 校验文件。[Windows 签名与 GitHub 发布](docs/WINDOWS_SIGNING.md)
 
 ## 已有功能
 
@@ -30,13 +30,14 @@
 - 真实 InfLink PCM 驱动漂浮、发光、低音与节奏效果；不播放第二份音乐、不采集麦克风。
 - 跟随封面配色／固定颜色，自定义状态字幕、面板标题及字幕预览。
 - 通用、中文、拉丁、日语、韩语、西里尔文字字体与混排后备，只使用本机字体。
-- 保留已确认的暖白 DSH 设置前端、专属应用图标及 EFS 保存兼容。
+- 分组设置面板，支持浅色／深色实时预览、字体搜索、撤销未保存的改动及 EFS 保存兼容。
+- Windows 应用、托盘和安装器使用黑色光轨图标。
 
 ## 日常操作
 
 - `Ctrl+Alt+H`：隐藏／显示歌词，再次运行入口可唤回已有窗口。
 - `Ctrl+Alt+L`：解锁拖动／锁定穿透。
-- 托盘 → **歌词设置**：字幕、配色、字体、面板标题、预览、保存及恢复默认。
+- 从托盘选择 **歌词设置**，或按 `Ctrl+Alt+S` 打开面板。`Ctrl+S` 保存当前设置。
 - 托盘 → **网易云连接设置**：只重启歌词并重新打开连接向导，音乐继续。
 - 托盘 → **退出**：仅退出歌词，网易云继续播放。
 
@@ -58,14 +59,16 @@
 
 ```powershell
 npm ci
-python tools/build-desktop.py --output .runtime/release-1.1.0
-npm run build:setup -- --prepackaged .runtime/release-1.1.0 --output artifacts/1.1.0
-python tools/package-candidate.py --directory .runtime/release-1.1.0 --release artifacts/1.1.0
+python tools/build-desktop.py --output .runtime/release-1.2.0
+npm run build:setup -- --prepackaged .runtime/release-1.2.0 --output artifacts/1.2.0
+python tools/package-candidate.py --directory .runtime/release-1.2.0 --release artifacts/1.2.0
 ```
 
 为每次构建指定新输出目录。`resources/app` 按发布清单装入界面、歌词逻辑、连接设置和内置 Bridge。应用自带 Node.js，复用系统 WebView2。安装向导使用 Windows 自带的 .NET Framework。源码包记录基线提交和实际打包文件的哈希。
 
 以上命令生成未签名安装包。签名构建使用 `npm run build:setup:signed`。[Windows 签名与 GitHub 发布](docs/WINDOWS_SIGNING.md)
+
+设置面板的入口在 `public/settings/index.html`。[设置面板开发说明](docs/ANTIGRAVITY_SETTINGS.md)
 
 ## 来源与许可
 

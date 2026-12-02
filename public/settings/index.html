@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>歌词设置</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body class="settings-page settings-root" data-character="on" data-transparency="on">
+  <div class="settings-ambient" aria-hidden="true"></div>
+
+  <div class="settings-shell">
+    <div class="settings-viewport" id="settingsViewport">
+      <div class="settings-container">
+        <header class="hero-stage">
+          <div class="hero-meta">
+            <div class="brand-eyebrow">
+              <svg class="brand-crest" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <ellipse cx="12" cy="12.5" rx="9.5" ry="4.4" transform="rotate(-24 12 12.5)" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.72"/>
+                <rect x="6" y="8.2" width="10.5" height="2.4" rx="1.2" fill="currentColor"/>
+                <rect x="6" y="13.2" width="6.8" height="2.4" rx="1.2" fill="currentColor"/>
+              </svg>
+              <span>MINERADIO · DESKTOP LYRICS</span>
+            </div>
+
+            <h1 id="panelTitleHeading">桌面歌词</h1>
+
+            <div class="hero-status-row">
+              <span class="connection-pill" id="connectionPill" data-status="unknown">
+                <span class="connection-dot" aria-hidden="true"></span>
+                <span id="connectionStatus" role="status">读取连接状态…</span>
+              </span>
+              <span class="track-chip" id="trackChip" hidden></span>
+            </div>
+          </div>
+
+          <figure class="hero-perch" aria-hidden="true">
+            <img id="heroArt" src="assets/hero-duo.webp" width="1774" height="887" alt="" loading="eager" decoding="async" fetchpriority="high">
+          </figure>
+        </header>
+
+        <main class="workspace-main">
+          <div class="hero-contact-shadow" aria-hidden="true"></div>
+
+          <!-- Always-accessible Live Desktop Lyric Stage -->
+          <section class="sheet-card preview-card" aria-labelledby="preview-stage-title">
+            <div class="stage-bar">
+              <div class="stage-bar-lead">
+                <h2 id="preview-stage-title" class="eyebrow-heading">实时桌面预览</h2>
+                <div class="state-segmented" id="previewStateGroup" role="radiogroup" aria-label="预览状态字幕">
+                  <span class="seg-thumb" aria-hidden="true"></span>
+                  <button type="button" class="seg-btn" role="radio" aria-checked="true" data-state="waiting">未连接</button>
+                  <button type="button" class="seg-btn" role="radio" aria-checked="false" data-state="instrumental">纯音乐</button>
+                  <button type="button" class="seg-btn" role="radio" aria-checked="false" data-state="missing">暂无歌词</button>
+                  <button type="button" class="seg-btn" role="radio" aria-checked="false" data-state="loading">获取中</button>
+                </div>
+                <select id="previewState" class="sr-only" aria-hidden="true" tabindex="-1">
+                  <option value="waiting">未连接</option>
+                  <option value="instrumental">纯音乐</option>
+                  <option value="missing">暂无歌词</option>
+                  <option value="loading">获取中</option>
+                </select>
+              </div>
+
+              <div class="stage-bar-tools">
+                <div class="backdrop-toggle" id="backdropToggle" role="group" aria-label="预览背景切换">
+                  <button type="button" class="mini-seg is-active" data-backdrop="split" aria-pressed="true">双底对照</button>
+                  <button type="button" class="mini-seg" data-backdrop="light" aria-pressed="false">浅色</button>
+                  <button type="button" class="mini-seg" data-backdrop="dark" aria-pressed="false">深色</button>
+                </div>
+                <button id="previewButton" type="button" class="ghost-btn">刷新预览</button>
+              </div>
+            </div>
+
+            <div class="preview-canvas" id="previewCanvas" data-backdrop="split">
+              <span class="canvas-label canvas-label--light" aria-hidden="true">浅色桌面</span>
+              <span class="canvas-label canvas-label--dark" aria-hidden="true">深色桌面</span>
+              <div id="preview" class="preview-lyric" role="img" aria-label="当前字幕在浅色与深色桌面背景上的预览"></div>
+            </div>
+
+            <div class="stage-foot">
+              <div class="palette-readout" id="paletteReadout">
+                <span class="swatch-pair" aria-hidden="true">
+                  <i class="swatch-dot" id="swatchPrimary"></i>
+                  <i class="swatch-dot" id="swatchHighlight"></i>
+                  <i class="swatch-dot" id="swatchGlow"></i>
+                </span>
+                <span id="paletteMeta">封面取色 · 输入时自动更新</span>
+              </div>
+              <span class="stage-note" id="previewCaptionNote">占位符会按当前播放曲目实时替换</span>
+            </div>
+          </section>
+
+          <!-- Floating Flat-Core Liquid Glass Navigation Pill -->
+          <div class="nav-band">
+            <nav class="workspace-nav surface-lens" id="workspaceNav" data-glass="lens" data-glass-band="5" data-glass-shift="2.2" role="tablist" aria-label="设置分组">
+              <span class="nav-thumb" id="navThumb" aria-hidden="true"></span>
+              <button type="button" class="nav-tab is-active" role="tab" id="tab-style" aria-selected="true" aria-controls="panel-style" data-tab="style">
+                外观与字体
+                <span class="tab-badge" id="styleOverrideBadge" hidden></span>
+              </button>
+              <button type="button" class="nav-tab" role="tab" id="tab-captions" aria-selected="false" aria-controls="panel-captions" data-tab="captions" tabindex="-1">
+                状态字幕
+              </button>
+              <button type="button" class="nav-tab" role="tab" id="tab-panel" aria-selected="false" aria-controls="panel-panel" data-tab="panel" tabindex="-1">
+                面板与连接
+              </button>
+            </nav>
+
+            <div class="view-quick-toggles" aria-label="视图显示选项">
+              <button type="button" class="view-chip" id="toggleCharacter" aria-pressed="true" title="隐藏或显示界面立绘">立绘</button>
+              <button type="button" class="view-chip" id="toggleGlass" aria-pressed="true" title="切换液态玻璃或纯实色表面">玻璃</button>
+            </div>
+          </div>
+
+          <!-- Tab Panel 1: Colors & Typography -->
+          <section class="tab-panel is-active" id="panel-style" role="tabpanel" aria-labelledby="tab-style">
+            <div class="bento-stack">
+              <!-- Card: Lyric Color -->
+              <article class="sheet-card">
+                <div class="card-head">
+                  <div>
+                    <h3>歌词配色</h3>
+                    <p class="card-desc">选择自动提取歌曲封面色调，或锁定一个高可读性的固定主色。</p>
+                  </div>
+                  <div class="mode-segmented" id="colorModeGroup" role="radiogroup" aria-label="配色模式">
+                    <span class="seg-thumb" aria-hidden="true"></span>
+                    <button type="button" class="seg-btn" role="radio" aria-checked="true" data-mode="cover">跟随歌曲封面</button>
+                    <button type="button" class="seg-btn" role="radio" aria-checked="false" data-mode="fixed">固定颜色</button>
+                  </div>
+                  <select id="colorMode" class="sr-only" aria-hidden="true" tabindex="-1">
+                    <option value="cover">跟随歌曲封面</option>
+                    <option value="fixed">固定颜色</option>
+                  </select>
+                </div>
+
+                <div class="color-studio" id="fixedColorArea">
+                  <div class="color-picker-well">
+                    <label for="fixedColor" class="picker-trigger" id="fixedColorTrigger">
+                      <span class="picker-swatch" id="fixedColorSwatch" aria-hidden="true"></span>
+                      <span class="picker-meta">
+                        <span class="picker-title">自定义主色</span>
+                        <span class="picker-hex" id="fixedColorHex">#9CFFDF</span>
+                      </span>
+                      <input id="fixedColor" type="color" aria-describedby="color-help">
+                    </label>
+                  </div>
+
+                  <div class="preset-swatches" role="group" aria-label="推荐固定色板">
+                    <button type="button" class="preset-dot" data-hex="#9cffdf" style="--dot:#9cffdf" title="冰薄荷 #9CFFDF" aria-label="选择冰薄荷 #9CFFDF"></button>
+                    <button type="button" class="preset-dot" data-hex="#a8f6ff" style="--dot:#a8f6ff" title="月光青 #A8F6FF" aria-label="选择月光青 #A8F6FF"></button>
+                    <button type="button" class="preset-dot" data-hex="#ffb8c9" style="--dot:#ffb8c9" title="绯樱粉 #FFB8C9" aria-label="选择绯樱粉 #FFB8C9"></button>
+                    <button type="button" class="preset-dot" data-hex="#ffe4a0" style="--dot:#ffe4a0" title="暖香槟 #FFE4A0" aria-label="选择暖香槟 #FFE4A0"></button>
+                    <button type="button" class="preset-dot" data-hex="#d4c2ff" style="--dot:#d4c2ff" title="淡紫星 #D4C2FF" aria-label="选择淡紫星 #D4C2FF"></button>
+                    <button type="button" class="preset-dot" data-hex="#f6fdff" style="--dot:#f6fdff" title="纯霜白 #F6FDFF" aria-label="选择纯霜白 #F6FDFF"></button>
+                  </div>
+                </div>
+                <p class="field-hint" id="color-help">当前跟随网易云播放封面的主色调平滑过渡；切换为「固定颜色」即可启用色板与取色器。</p>
+              </article>
+
+              <!-- Card: Typography -->
+              <article class="sheet-card">
+                <div class="card-head">
+                  <div>
+                    <h3>歌词字体与多语言混排</h3>
+                    <p class="card-desc">仅作用于桌面歌词与上方预览，设置面板界面字体保持稳定。</p>
+                  </div>
+                </div>
+
+                <div class="default-font-block">
+                  <div class="font-control-row">
+                    <div class="field-head">
+                      <label for="fontTrigger-default">通用默认字体</label>
+                      <span class="field-tag">全局回退</span>
+                    </div>
+                    <div class="font-picker-wrap">
+                      <button type="button" class="font-trigger" id="fontTrigger-default" data-script="default" aria-haspopup="dialog" aria-expanded="false" aria-describedby="font-notice">
+                        <span class="font-trigger-name">默认字体</span>
+                        <span class="font-trigger-meta"></span>
+                        <svg class="chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                      <select id="fontFamily" class="sr-only" aria-hidden="true" tabindex="-1"><option value="">默认字体</option></select>
+                    </div>
+                  </div>
+                  <p class="font-sample-plate" id="fontSample-default">中文 · English · 日本語かな · 한글 · Русский</p>
+                </div>
+
+                <details class="script-accordion" id="scriptAccordion">
+                  <summary class="accordion-summary">
+                    <span class="accordion-title-group">
+                      <span class="accordion-title">分文字系统独立字体与汉字归属</span>
+                      <span class="accordion-pill" id="scriptSummaryPill">全部沿用通用默认</span>
+                    </span>
+                    <svg class="accordion-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </summary>
+
+                  <div class="accordion-body">
+                    <div class="script-grid">
+                      <div class="script-card">
+                        <div class="field-head">
+                          <label for="fontTrigger-zh">中文</label>
+                          <span class="script-code">ZH</span>
+                        </div>
+                        <button type="button" class="font-trigger" id="fontTrigger-zh" data-script="zh" aria-haspopup="dialog" aria-expanded="false" aria-describedby="font-notice">
+                          <span class="font-trigger-name">沿用通用默认</span>
+                          <span class="font-trigger-meta"></span>
+                          <svg class="chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <select id="fontFamily-zh" class="sr-only" aria-hidden="true" tabindex="-1"><option value="">沿用通用默认</option></select>
+                        <p class="font-sample" id="fontSample-zh">中文歌词，随音乐流动</p>
+                      </div>
+
+                      <div class="script-card">
+                        <div class="field-head">
+                          <label for="fontTrigger-latin">英文／拉丁字母</label>
+                          <span class="script-code">LATIN</span>
+                        </div>
+                        <button type="button" class="font-trigger" id="fontTrigger-latin" data-script="latin" aria-haspopup="dialog" aria-expanded="false" aria-describedby="font-notice">
+                          <span class="font-trigger-name">沿用通用默认</span>
+                          <span class="font-trigger-meta"></span>
+                          <svg class="chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <select id="fontFamily-latin" class="sr-only" aria-hidden="true" tabindex="-1"><option value="">沿用通用默认</option></select>
+                        <p class="font-sample" id="fontSample-latin">The music stays · Aa Éé</p>
+                      </div>
+
+                      <div class="script-card">
+                        <div class="field-head">
+                          <label for="fontTrigger-ja">日语</label>
+                          <span class="script-code">JA</span>
+                        </div>
+                        <button type="button" class="font-trigger" id="fontTrigger-ja" data-script="ja" aria-haspopup="dialog" aria-expanded="false" aria-describedby="font-notice">
+                          <span class="font-trigger-name">沿用通用默认</span>
+                          <span class="font-trigger-meta"></span>
+                          <svg class="chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <select id="fontFamily-ja" class="sr-only" aria-hidden="true" tabindex="-1"><option value="">沿用通用默认</option></select>
+                        <p class="font-sample" id="fontSample-ja">日本語の歌詞、あいうえお</p>
+                      </div>
+
+                      <div class="script-card">
+                        <div class="field-head">
+                          <label for="fontTrigger-ko">韩语</label>
+                          <span class="script-code">KO</span>
+                        </div>
+                        <button type="button" class="font-trigger" id="fontTrigger-ko" data-script="ko" aria-haspopup="dialog" aria-expanded="false" aria-describedby="font-notice">
+                          <span class="font-trigger-name">沿用通用默认</span>
+                          <span class="font-trigger-meta"></span>
+                          <svg class="chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <select id="fontFamily-ko" class="sr-only" aria-hidden="true" tabindex="-1"><option value="">沿用通用默认</option></select>
+                        <p class="font-sample" id="fontSample-ko">음악과 함께하는 노래</p>
+                      </div>
+
+                      <div class="script-card">
+                        <div class="field-head">
+                          <label for="fontTrigger-cyrillic">俄语／西里尔字母</label>
+                          <span class="script-code">CYR</span>
+                        </div>
+                        <button type="button" class="font-trigger" id="fontTrigger-cyrillic" data-script="cyrillic" aria-haspopup="dialog" aria-expanded="false" aria-describedby="font-notice">
+                          <span class="font-trigger-name">沿用通用默认</span>
+                          <span class="font-trigger-meta"></span>
+                          <svg class="chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <select id="fontFamily-cyrillic" class="sr-only" aria-hidden="true" tabindex="-1"><option value="">沿用通用默认</option></select>
+                        <p class="font-sample" id="fontSample-cyrillic">Музыка и слова · Ая Жё</p>
+                      </div>
+                    </div>
+
+                    <div class="han-rule-box">
+                      <div class="han-rule-head">
+                        <label id="han-lang-label">汉字语言判断</label>
+                        <div class="lang-segmented" id="lyricLanguageGroup" role="radiogroup" aria-labelledby="han-lang-label">
+                          <span class="seg-thumb" aria-hidden="true"></span>
+                          <button type="button" class="seg-btn" role="radio" aria-checked="true" data-lang="auto">自动判断</button>
+                          <button type="button" class="seg-btn" role="radio" aria-checked="false" data-lang="zh">指定中文</button>
+                          <button type="button" class="seg-btn" role="radio" aria-checked="false" data-lang="ja">指定日语</button>
+                          <button type="button" class="seg-btn" role="radio" aria-checked="false" data-lang="ko">指定韩语</button>
+                        </div>
+                        <select id="lyricLanguage" class="sr-only" aria-hidden="true" tabindex="-1">
+                          <option value="auto">自动判断</option>
+                          <option value="zh">指定中文</option>
+                          <option value="ja">指定日语</option>
+                          <option value="ko">指定韩语</option>
+                        </select>
+                      </div>
+                      <p class="field-hint" id="font-language-help">用于纠正纯汉字或含糊汉字的字体归属；明确的假名、韩文、拉丁与西里尔字母仍按各自字体显示。</p>
+                    </div>
+                  </div>
+                </details>
+
+                <p class="field-hint font-status-note" id="font-notice" role="status">本机字体按需读取；代表字符覆盖不等于支持全部歌词，缺字自动回退后备字体。</p>
+              </article>
+            </div>
+          </section>
+
+          <!-- Tab Panel 2: Status Captions -->
+          <section class="tab-panel" id="panel-captions" role="tabpanel" aria-labelledby="tab-captions" hidden>
+            <article class="sheet-card captions-card">
+              <div class="captions-banner">
+                <div class="captions-banner-copy">
+                  <h3>状态字幕</h3>
+                  <p class="card-desc" id="caption-help">控制未播放、纯音乐或无歌词时的桌面文案。<strong>留空即可隐藏</strong>该状态；暂停时始终保留当前歌词。点击右侧变量芯片可在光标处插入。</p>
+                </div>
+                <figure class="desk-companion" aria-hidden="true">
+                  <img src="assets/chibi.webp" width="1310" height="1201" alt="" loading="lazy" decoding="async">
+                </figure>
+              </div>
+
+              <div class="caption-list">
+                <div class="caption-item" data-caption-key="waiting">
+                  <div class="caption-item-head">
+                    <label for="waiting">未连接／尚未选歌</label>
+                    <div class="caption-tools">
+                      <span class="caption-state-tag" id="tag-waiting" hidden>已隐藏</span>
+                      <button type="button" class="token-chip" data-insert="{歌名}" data-target="waiting">+ {歌名}</button>
+                      <button type="button" class="token-chip" data-insert="{歌手}" data-target="waiting">+ {歌手}</button>
+                    </div>
+                  </div>
+                  <div class="input-shell">
+                    <input id="waiting" type="text" maxlength="240" placeholder="留空则在此状态隐藏字幕" aria-describedby="caption-help">
+                    <button type="button" class="input-clear" data-clear="waiting" aria-label="清空未连接字幕" hidden>×</button>
+                  </div>
+                </div>
+
+                <div class="caption-item" data-caption-key="instrumental">
+                  <div class="caption-item-head">
+                    <label for="instrumental">纯音乐</label>
+                    <div class="caption-tools">
+                      <span class="caption-state-tag" id="tag-instrumental" hidden>已隐藏</span>
+                      <button type="button" class="token-chip" data-insert="{歌名}" data-target="instrumental">+ {歌名}</button>
+                      <button type="button" class="token-chip" data-insert="{歌手}" data-target="instrumental">+ {歌手}</button>
+                    </div>
+                  </div>
+                  <div class="input-shell">
+                    <input id="instrumental" type="text" maxlength="240" placeholder="留空则在此状态隐藏字幕" aria-describedby="caption-help">
+                    <button type="button" class="input-clear" data-clear="instrumental" aria-label="清空纯音乐字幕" hidden>×</button>
+                  </div>
+                </div>
+
+                <div class="caption-item" data-caption-key="missing">
+                  <div class="caption-item-head">
+                    <label for="missing">暂无歌词／获取失败</label>
+                    <div class="caption-tools">
+                      <span class="caption-state-tag" id="tag-missing" hidden>已隐藏</span>
+                      <button type="button" class="token-chip" data-insert="{歌名}" data-target="missing">+ {歌名}</button>
+                      <button type="button" class="token-chip" data-insert="{歌手}" data-target="missing">+ {歌手}</button>
+                    </div>
+                  </div>
+                  <div class="input-shell">
+                    <input id="missing" type="text" maxlength="240" placeholder="留空则在此状态隐藏字幕" aria-describedby="caption-help">
+                    <button type="button" class="input-clear" data-clear="missing" aria-label="清空暂无歌词字幕" hidden>×</button>
+                  </div>
+                </div>
+
+                <div class="caption-item" data-caption-key="loading">
+                  <div class="caption-item-head">
+                    <label for="loading">正在获取歌词</label>
+                    <div class="caption-tools">
+                      <span class="caption-state-tag" id="tag-loading" hidden>已隐藏</span>
+                      <button type="button" class="token-chip" data-insert="{歌名}" data-target="loading">+ {歌名}</button>
+                      <button type="button" class="token-chip" data-insert="{歌手}" data-target="loading">+ {歌手}</button>
+                    </div>
+                  </div>
+                  <div class="input-shell">
+                    <input id="loading" type="text" maxlength="240" placeholder="留空则在此状态隐藏字幕" aria-describedby="caption-help">
+                    <button type="button" class="input-clear" data-clear="loading" aria-label="清空正在获取字幕" hidden>×</button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- Tab Panel 3: Panel Appearance & Connection -->
+          <section class="tab-panel" id="panel-panel" role="tabpanel" aria-labelledby="tab-panel" hidden>
+            <div class="bento-two">
+              <article class="sheet-card">
+                <div class="card-head">
+                  <div>
+                    <h3>面板外观</h3>
+                    <p class="card-desc">自定义本设置窗口顶部的显示标题，实时预览且不干扰桌面歌词播放。</p>
+                  </div>
+                </div>
+
+                <div class="panel-title-block">
+                  <div class="field-head">
+                    <label for="panelTitle">面板标题</label>
+                    <span id="panelTitleCount" class="char-counter">0 / 40 字符</span>
+                  </div>
+                  <div class="input-shell">
+                    <input id="panelTitle" type="text" autocomplete="off" placeholder="桌面歌词" aria-describedby="panel-title-help panel-title-limit panelTitleCount">
+                    <button type="button" class="input-clear" id="resetTitleBtn" aria-label="恢复默认面板标题" hidden>×</button>
+                  </div>
+                  <div class="title-meter" aria-hidden="true"><span id="panelTitleMeter"></span></div>
+                  <p class="field-hint" id="panel-title-help">仅修改顶部标题栏文字，不影响桌面歌词窗口。</p>
+                  <p class="field-hint" id="panel-title-limit">最多 40 个字符；留空或仅空白时自动回退为“桌面歌词”。</p>
+                </div>
+              </article>
+
+              <article class="sheet-card">
+                <div class="card-head">
+                  <div>
+                    <h3>连接与快捷操作</h3>
+                    <p class="card-desc">展示打开本面板时捕获的真实网易云桥接快照，以及桌面歌词全局热键。</p>
+                  </div>
+                </div>
+
+                <dl class="diag-list">
+                  <div class="diag-row">
+                    <dt>桥接会话</dt>
+                    <dd id="diagConnection">读取中…</dd>
+                  </div>
+                  <div class="diag-row">
+                    <dt>当前曲目</dt>
+                    <dd id="diagTrack">暂无曲目信息</dd>
+                  </div>
+                </dl>
+
+                <div class="shortcut-list" aria-label="全局快捷键列表">
+                  <div class="shortcut-item">
+                    <span>显隐桌面歌词</span>
+                    <span class="key-combo"><kbd>Ctrl</kbd><span class="key-plus">+</span><kbd>Alt</kbd><span class="key-plus">+</span><kbd>H</kbd></span>
+                  </div>
+                  <div class="shortcut-item">
+                    <span>锁定穿透／解锁拖动</span>
+                    <span class="key-combo"><kbd>Ctrl</kbd><span class="key-plus">+</span><kbd>Alt</kbd><span class="key-plus">+</span><kbd>L</kbd></span>
+                  </div>
+                  <div class="shortcut-item">
+                    <span>打开设置面板</span>
+                    <span class="key-combo"><kbd>Ctrl</kbd><span class="key-plus">+</span><kbd>Alt</kbd><span class="key-plus">+</span><kbd>S</kbd></span>
+                  </div>
+                  <div class="shortcut-item">
+                    <span>保存当前设置</span>
+                    <span class="key-combo"><kbd>Ctrl</kbd><span class="key-plus">+</span><kbd>S</kbd></span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Floating Flat-Core Liquid Glass Action Dock -->
+    <div class="dock-anchor">
+      <footer class="settings-dock surface-lens" id="settingsDock" data-glass="lens" data-glass-band="7" data-glass-shift="3.2">
+        <div class="dock-status">
+          <span class="dirty-dot" id="dirtyDot" hidden aria-hidden="true"></span>
+          <div class="dock-messages">
+            <div id="notice" role="status" aria-live="polite"></div>
+            <p class="keyboard-help">Ctrl+Alt+H 显隐歌词 · Ctrl+Alt+L 锁定／解锁 · Ctrl+S 保存</p>
+          </div>
+        </div>
+        <div class="dock-actions">
+          <button id="discardChanges" type="button" class="dock-btn dock-btn--subtle" hidden>撤销</button>
+          <button id="reset" type="button" class="dock-btn">恢复默认</button>
+          <button id="save" type="button" class="dock-btn dock-btn--primary">保存设置</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Searchable Font Picker Popover (Frosted Transient Surface, Single Provider) -->
+  <div class="font-popover surface-frost" id="fontPopover" role="dialog" aria-modal="false" aria-labelledby="fontPopoverTitle" hidden>
+    <div class="popover-head">
+      <span id="fontPopoverTitle" class="popover-title">选择字体</span>
+      <button type="button" class="popover-close" id="fontPopoverClose" aria-label="关闭字体选择器">×</button>
+    </div>
+    <div class="popover-search-row">
+      <input type="search" id="fontSearch" class="popover-search" placeholder="搜索字体名称（中文或英文）…" autocomplete="off" spellcheck="false">
+      <label class="coverage-filter" id="coverageFilterWrap" hidden>
+        <input type="checkbox" id="coverageFilter">
+        <span>仅看支持该文字</span>
+      </label>
+    </div>
+    <div class="popover-list" id="fontPopoverList" role="listbox" aria-label="本机字体列表"></div>
+    <div class="popover-empty" id="fontPopoverEmpty" hidden>
+      <p>未找到匹配的本机字体。</p>
+      <button type="button" class="ghost-btn" id="fontResetSearch">清除筛选</button>
+    </div>
+  </div>
+
+  <script src="../webview-bridge.js"></script>
+  <script src="../lyric-typography.js"></script>
+  <script src="settings-glass.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

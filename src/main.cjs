@@ -457,7 +457,7 @@ function openSettings(){
     settingsWindow.webContents.setWindowOpenHandler(()=>({action:'deny'}));
     settingsWindow.webContents.on('will-navigate',e=>e.preventDefault());
   }
-  void settingsWindow.loadFile(path.join(root,'public/settings.html')).catch(error =>
+  void settingsWindow.loadFile(path.join(root,'public/settings/index.html')).catch(error =>
     record({type:'settings-window-error',error:error.message}));
   settingsWindow.on('closed',()=>{settingsWindow=null;});
 }

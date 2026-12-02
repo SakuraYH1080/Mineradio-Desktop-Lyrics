@@ -73,6 +73,7 @@ def export(gui, output):
                   'build/installer.config.cjs','build/installer.nsh','build/connection-wizard.cs','tools/build-desktop.py',
                   'tools/build-installer.cjs','tools/windows-signing.cjs','tools/generate-icons.py','tools/package-candidate.py',
                   'CHANGELOG.md','docs/INSTALL_1.0_RC.md','docs/THIRD_PARTY_RC.md','docs/UPSTREAM_NOTICE.md','docs/WINDOWS_SIGNING.md',
+                  'docs/ANTIGRAVITY_SETTINGS.md','public/settings/fonts/README.md',
                   'native/desktop.cpp','native/platform.h','native/fonts.h','vendor/overlay-preload.js','src/settings-preload.cjs',
                   'src/replay.cjs','tools/mouse-poll.ps1','fixtures/demo.lrc','fixtures/demo.yrc'})
     for file in (root/'public/icons').glob('*'):

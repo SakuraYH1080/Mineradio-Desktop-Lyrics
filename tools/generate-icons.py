@@ -1,14 +1,8 @@
-"""Rasterize the editable, rectangle-based project SVG icons using Pillow.
-
-No system fonts, downloaded artwork or running application are involved.
-SVG files remain the editable source of truth; unsupported SVG drawing features
-fail explicitly rather than silently producing a different raster image.
-"""
+"""Generate the app and tray PNG/ICO sizes from the RGBA app.png master."""
 from pathlib import Path
 from io import BytesIO
 import json
 import struct
-import xml.etree.ElementTree as ET
 
 from PIL import Image, ImageDraw
 
@@ -16,31 +10,6 @@ ROOT = Path(__file__).resolve().parent.parent
 ICONS = ROOT / 'public/icons'
 APP_SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
 TRAY_SIZES = (16, 20, 24, 32, 40, 48, 64)
-
-
-def rasterize(file, size):
-    source = ET.parse(file).getroot()
-    viewbox = tuple(float(v) for v in source.attrib['viewBox'].split())
-    if viewbox != (0.0, 0.0, 256.0, 256.0):
-        raise ValueError('Expected the project 256-unit square SVG viewBox')
-    scale = size * 8 / 256
-    image = Image.new('RGBA', (size * 8, size * 8), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(image)
-    for node in source.iter():
-        kind = node.tag.rsplit('}', 1)[-1]
-        if kind in ('svg', 'g', 'title', 'desc'):
-            if 'transform' in node.attrib:
-                raise ValueError('Bake transforms into editable coordinates before generating')
-            continue
-        if kind != 'rect':
-            raise ValueError('Unsupported drawing element: ' + kind)
-        if set(node.attrib) - {'id', 'x', 'y', 'width', 'height', 'rx', 'fill'}:
-            raise ValueError('Unsupported rect attribute')
-        value = lambda key, fallback='0': float(node.attrib.get(key, fallback))
-        x, y, width, height = (value(key) for key in ('x', 'y', 'width', 'height'))
-        draw.rounded_rectangle((x*scale, y*scale, (x+width)*scale, (y+height)*scale),
-                               radius=value('rx')*scale, fill=node.attrib['fill'])
-    return image.resize((size, size), Image.Resampling.LANCZOS)
 
 
 def dib(image):
@@ -80,20 +49,28 @@ def write_ico(file, images):
 
 
 def main():
-    for name, sizes, main_size in [('app', APP_SIZES, 1024), ('tray', TRAY_SIZES, 64)]:
-        source = ICONS / (name + '.svg')
-        images = [rasterize(source, size) for size in sizes]
+    master = ICONS / 'app.png'
+    with Image.open(master) as source:
+        if source.mode != 'RGBA' or source.size != (1024, 1024):
+            raise ValueError('Expected a 1024×1024 RGBA master at public/icons/app.png')
+        scaled = {size: source.resize((size, size), Image.Resampling.LANCZOS) for size in APP_SIZES}
+    for image in scaled.values():
+        alpha = image.getchannel('A')
+        # Treat one-step alpha artifacts as transparent for the legacy ICO mask.
+        image.putalpha(alpha.point(lambda opacity: 0 if opacity == 1 else opacity))
+    for name, sizes in [('app', APP_SIZES), ('tray', TRAY_SIZES)]:
+        images = [scaled[size] for size in sizes]
         for image in images:
             image.save(ICONS / f'{name}-{image.width}.png')
-        rasterize(source, main_size).save(ICONS / (name + '.png'))
         write_ico(ICONS / (name + '.ico'), images)
-    # Static artwork sheet only: tiny icons are pasted at their true pixel size.
-    # It is not an application/system screenshot or an alternative proposal.
+    scaled[64].save(ICONS / 'tray.png')
+
+    # Show the small icons at their actual pixel sizes on both surfaces.
     preview = Image.new('RGB', (880, 390), '#E9E7F1')
     draw = ImageDraw.Draw(preview)
-    preview.paste(rasterize(ICONS / 'app.svg', 256), (23, 65), rasterize(ICONS / 'app.svg', 256))
+    preview.paste(scaled[256], (23, 65), scaled[256])
     draw.text((28, 24), 'Mineradio Desktop Lyrics', fill='#252238')
-    draw.text((36, 340), 'Original SVG / 1024px PNG', fill='#575169')
+    draw.text((28, 340), '1024px RGBA master', fill='#575169')
     for top, background, foreground, name in [(20, '#F8F7FC', '#252238', 'Light surface'),
                                                (205, '#20212A', '#F7F6FC', 'Dark surface')]:
         draw.rounded_rectangle((305, top, 859, top+165), radius=18, fill=background)
@@ -101,13 +78,12 @@ def main():
         for index, size in enumerate((16, 20, 24, 32)):
             x = 402 + index*105
             draw.text((x, top+35), str(size)+'px', fill=foreground)
-            for y, kind in [(top+60, 'app'), (top+112, 'tray')]:
-                image = rasterize(ICONS / (kind+'.svg'), size)
-                preview.paste(image, (x, y), image)
+            for y in (top+60, top+112):
+                preview.paste(scaled[size], (x, y), scaled[size])
         draw.text((325, top+63), 'App', fill=foreground)
         draw.text((325, top+115), 'Tray', fill=foreground)
     preview.save(ICONS / 'icon-preview.png')
-    print(json.dumps({'source':'public/icons/*.svg', 'appPng':1024,
+    print(json.dumps({'source':master.relative_to(ROOT).as_posix(), 'appPng':1024,
                       'appIcoSizes':APP_SIZES, 'trayPng':64,
                       'trayIcoSizes':TRAY_SIZES}))
 

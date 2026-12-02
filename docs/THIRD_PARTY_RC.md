@@ -1,6 +1,6 @@
-# 1.1.0 的许可与第三方组件
+# 1.2.0 的许可与第三方组件
 
-此文件记录 `1.1.0` 的来源与分发范围。完整许可随各组件附带。
+此文件记录 `1.2.0` 的来源与分发范围。完整许可随各组件附带。
 
 ## Mineradio 改造关系
 
@@ -16,9 +16,9 @@
 | Node.js 22.23.5 | Node.js contributors，MIT 及内含组件的各自许可 | `licenses/Node.js.txt` |
 | Microsoft WebView2 Loader 1.0.3537.50 | Microsoft，可再分发许可 | `licenses/WebView2Loader.txt` |
 | NSIS 3.0.4.1 安装器运行代码／压缩模块 | zlib/libpng、bzip2、CPL 1.0 等，以工具链实际 COPYING 为准 | `licenses/NSIS-COPYING.txt`；同份文本保留在源码 `build/licenses` |
-| Instrument Sans 400／500／600 | Instrument Sans Project Authors，SIL OFL 1.1 | `resources/app/public/fonts/OFL.txt` |
+| Instrument Sans 400／500／600 | Instrument Sans Project Authors，SIL OFL 1.1 | `resources/app/public/settings/fonts/OFL.txt` |
 | 本项目原创应用／托盘图标 | 本项目 GPL-3.0-only | 启动程序图标、`resources/app/public/icons/tray.ico` |
-| 设置面板人物 WebP | imagegen 生成，原素材的无损转码 | `resources/app/public/assets/settings/SOURCES.md` |
+| 设置面板人物 WebP | imagegen 生成，原素材的无损转码 | `resources/app/public/settings/assets/SOURCES.md` |
 | PowerShell 系统媒体辅助 | 本项目代码，调用 Windows 系统 API | `resources/app/tools/probe.ps1` |
 
 Instrument Sans 是应用界面自带字体，与用户自行选择的系统字体分开。Windows 本机安装的其他字体文件没有复制到工程、Setup 或附件。

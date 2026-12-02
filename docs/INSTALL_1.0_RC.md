@@ -4,7 +4,7 @@
 
 网易云官方 Windows 客户端负责选歌和播放。Mineradio 提供独立桌面歌词、同步、长句滚动、真实 PCM 动效及设置功能。
 
-1.1.0 使用系统共享的 Microsoft Edge WebView2 Evergreen Runtime。缺少时，启动程序会提供微软官方下载入口。歌词后端随包提供，可直接从 GUI EXE 启动。[WebView2 下载](https://developer.microsoft.com/microsoft-edge/webview2/#download)
+程序使用系统共享的 Microsoft Edge WebView2 Evergreen Runtime。缺少时，启动程序会提供微软官方下载入口。歌词后端随包提供，可直接从 GUI EXE 启动。[WebView2 下载](https://developer.microsoft.com/microsoft-edge/webview2/#download)
 
 安装向导可为受支持的原版网易云配置 BetterNCM、InfLink-rs 和内置 MineradioBridge。第三方组件按需从上游发布页取得，使用固定版本与 SHA-256 校验。
 
@@ -47,7 +47,7 @@
 
 - `Ctrl+Alt+H`：显示／隐藏歌词。隐藏满 5 秒释放歌词窗口。再次打开程序会唤回已有实例并同步当前歌词。
 - `Ctrl+Alt+L`：解锁拖动／锁定穿透。托盘菜单显示当前可执行动作。
-- 托盘 → **歌词设置**：状态字幕、封面／固定配色、通用与分文字系统字体、字幕预览、面板标题、保存和恢复默认。
+- 从托盘选择 **歌词设置**，或按 `Ctrl+Alt+S` 打开面板。可在「外观与字体」「状态字幕」「面板与连接」间切换。`Ctrl+S` 保存当前设置。
 - 托盘 → **网易云连接设置**：仅重启歌词以重新打开连接向导，音乐继续。
 - 从歌词托盘退出只退出歌词，网易云继续播放。不要同时保留旧试用程序与新安装程序的两个不同入口运行；安装后的入口名称与网易云图标不同。
 

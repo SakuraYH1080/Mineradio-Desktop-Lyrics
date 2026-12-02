@@ -12,7 +12,6 @@
   },
   "extraMetadata": {
     "mineradioIcons": {
-      "svg": "public/icons/app.svg",
       "png": "public/icons/app.png",
       "trayWindows": "public/icons/tray.ico",
       "trayPng": "public/icons/tray.png"
